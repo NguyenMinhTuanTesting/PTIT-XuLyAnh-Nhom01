@@ -1,0 +1,11 @@
+Phân đoạn,dataset,IoU,Dice
+Otsu,WT10,0.296,0.455
+Otsu,WT20,0.477,0.644
+Otsu,WT30,0.532,0.693
+Otsu,WT40,0.609,0.757
+Otsu,WT50,0.668,0.801
+Thích nghi,WT10,0.449,0.619
+Thích nghi,WT20,0.502,0.668
+Thích nghi,WT30,0.493,0.66
+Thích nghi,WT40,0.539,0.7
+Thích nghi,WT50,0.531,0.693

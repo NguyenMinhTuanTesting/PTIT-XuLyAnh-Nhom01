@@ -1,0 +1,17 @@
+group,method,n,MAE,RMSE,MAPE_%,Bias,Precision,Recall,F1
+FFD test,Otsu + vùng liên thông,285,19.632,25.545,31.776,-19.604,0.989,0.594,0.742
+FFD test,Otsu + watershed,285,2.691,3.631,5.334,1.898,0.9,0.935,0.917
+FFD test,Otsu + SVM,285,1.579,2.39,3.17,0.182,0.964,0.967,0.965
+FFD test,Thích nghi + vùng liên thông,285,2.825,3.973,5.456,-2.228,0.953,0.91,0.931
+FFD test,Thích nghi + watershed,285,2.161,3.003,4.674,0.47,0.928,0.937,0.932
+FFD test,Thích nghi + SVM,285,2.519,3.506,4.999,-1.775,0.953,0.918,0.935
+WhiteTray,Otsu + vùng liên thông,98,3.612,5.235,14.055,-1.224,0.825,0.792,0.808
+WhiteTray,Otsu + watershed,98,21.459,27.835,124.827,21.459,0.566,0.964,0.713
+WhiteTray,Otsu + SVM,98,31.286,37.15,121.387,31.286,0.488,0.988,0.653
+WhiteTray,Thích nghi + vùng liên thông,98,7.143,7.968,30.668,7.143,0.754,0.931,0.833
+WhiteTray,Thích nghi + watershed,98,15.408,16.282,59.49,15.408,0.632,0.951,0.759
+WhiteTray,Thích nghi + SVM,98,15.673,18.187,55.509,15.673,0.618,0.935,0.744
+FFD test,CNN mật độ,285,1.487,2.031,3.093,0.634,0.994,0.85,0.916
+WhiteTray,CNN mật độ,98,19.809,20.917,94.213,19.809,0.705,0.939,0.805
+FFD test,Mốc: trung bình train,285,19.928,22.345,58.508,0.274,0.0,0.0,0.0
+WhiteTray,Mốc: trung bình train,98,19.598,23.732,123.542,18.824,0.0,0.0,0.0

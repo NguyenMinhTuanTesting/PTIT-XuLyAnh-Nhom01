@@ -1,0 +1,7 @@
+method,Mức chồng lấn,số cá,Recall
+Otsu + SVM,không chồng (<10%),949,0.995
+Otsu + SVM,chồng vừa (10-50%),2538,0.978
+Otsu + SVM,chồng nhiều (>50%),1122,0.925
+CNN mật độ,không chồng (<10%),949,1.0
+CNN mật độ,chồng vừa (10-50%),2538,0.907
+CNN mật độ,chồng nhiều (>50%),1122,0.607

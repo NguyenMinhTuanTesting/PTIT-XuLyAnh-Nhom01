@@ -1,0 +1,26 @@
+320 ảnh train, 32 ảnh val, 183313 tham số
+epoch  1 loss 0.4358 val MAE 19.83 33s
+epoch  2 loss 0.3214 val MAE 30.27 31s
+epoch  3 loss 0.2138 val MAE 9.63 30s
+epoch  4 loss 0.2010 val MAE 6.71 30s
+epoch  5 loss 0.1744 val MAE 7.94 30s
+epoch  6 loss 0.1714 val MAE 29.70 28s
+epoch  7 loss 0.1664 val MAE 4.38 31s
+epoch  8 loss 0.1628 val MAE 18.74 37s
+epoch  9 loss 0.1400 val MAE 9.58 47s
+epoch 10 loss 0.1463 val MAE 10.46 46s
+epoch 11 loss 0.1371 val MAE 21.63 42s
+epoch 12 loss 0.1318 val MAE 8.25 40s
+epoch 13 loss 0.1283 val MAE 2.44 32s
+epoch 14 loss 0.1226 val MAE 1.73 47s
+epoch 15 loss 0.1278 val MAE 14.27 33s
+epoch 16 loss 0.1162 val MAE 1.83 47s
+epoch 17 loss 0.1159 val MAE 10.80 30s
+epoch 18 loss 0.1099 val MAE 2.85 30s
+epoch 19 loss 0.1037 val MAE 5.84 28s
+epoch 20 loss 0.1053 val MAE 3.35 28s
+epoch 21 loss 0.1089 val MAE 2.87 30s
+epoch 22 loss 0.0991 val MAE 1.65 30s
+epoch 23 loss 0.0992 val MAE 1.29 31s
+epoch 24 loss 0.0977 val MAE 1.91 28s
+epoch 25 loss 0.0964 val MAE 1.72 28s

@@ -1,0 +1,3 @@
+chia,n,MAE,RMSE,MAPE_%,F1
+Bản chia gốc (test trùng cảnh với train),225,1.152,1.523,2.587,0.921
+Chia theo cảnh (test là cảnh mới),285,1.487,2.031,3.093,0.916

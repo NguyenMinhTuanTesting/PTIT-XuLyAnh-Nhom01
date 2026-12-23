@@ -1,419 +1,212 @@
+# Đếm cá giống trong khay lấy mẫu
 
-# PTIT - XỬ LÝ ẢNH SỐ | NHÓM 01
+Đồ án cuối kỳ môn Xử lý ảnh (INT13146), Nhóm 01, đề tài **“Đếm tôm/cá trong ao nuôi”**.
 
-## 1. Giới thiệu dự án
+Chương trình nhận một ảnh chụp khay cá từ trên xuống, trả về **số cá trong khay** và **vị trí
+từng con**. Đồ án so sánh hai hướng: xử lý ảnh cổ điển (phân ngưỡng, hình thái học, watershed, SVM)
+và mạng nơ-ron tích chập (CNN).
 
-**Tên đề tài:** Xây dựng bộ công cụ nâng cao chất lượng ảnh
+![Các bước xử lý của pipeline cổ điển](docs/pipeline.png)
 
-**Môn học:** Xử lý ảnh số
-
-**Bài tập:** Buổi 1 - Phần B (Bài tập nhóm)
-
-**Nhóm thực hiện:** Nhóm 01
-
-**Repository:** https://github.com/NguyenMinhTuanTesting/PTIT-XuLyAnh-Nhom01
-
-### Mục tiêu
-
-Dự án xây dựng và đánh giá các phương pháp nâng cao chất lượng ảnh bằng Python.
-
-Các nội dung chính:
-
-- Tự cài đặt thuật toán xử lý ảnh bằng NumPy.
-- Kiểm chứng kết quả với OpenCV.
-- Thực nghiệm ảnh thiếu sáng, ảnh nhiễu và ảnh mờ.
-- Đánh giá bằng PSNR và SSIM.
-- Xây dựng quy trình nâng cao chất lượng ảnh.
-- Phân tích các trường hợp xử lý ảnh không hiệu quả.
-- Thảo luận về nguồn dữ liệu và đạo đức xử lý ảnh.
-
----
-
-## 2. Công nghệ sử dụng
-
-| Công nghệ | Mục đích |
+| | |
 |---|---|
-| Python 3.10+ | Ngôn ngữ lập trình |
-| NumPy | Xử lý ma trận và cài đặt thuật toán |
-| OpenCV | Xử lý ảnh và kiểm chứng |
-| scikit-image | Ảnh mẫu, PSNR, SSIM |
-| Matplotlib | Hiển thị ảnh và biểu đồ |
-| SciPy | Hỗ trợ tính toán |
-| Jupyter Notebook | Chạy và trình bày thực nghiệm |
-| PyCharm | Môi trường phát triển |
+| **Sai số** | Khoảng 1,5 con mỗi ảnh, với khay 20–80 con (cá vược giống, bộ FFD) |
+| **Yêu cầu máy** | Python 3.12 trở lên, không cần GPU |
+| **Chạy thử** | Có sẵn mô hình và ảnh mẫu, không cần tải dữ liệu |
 
----
+**Phạm vi:** đếm cá trong khay lấy mẫu, không đếm trực tiếp cả ao vì nước đục và cá che khuất
+nhau. Chưa hỗ trợ đếm tôm. Kết quả gồm cả cá sống và cá chết.
 
-## 3. Cấu trúc thư mục
+## Chạy thử trong 3 bước
 
-```text
-PTIT-XuLyAnh-Nhom01/
-│
-├── main.py
-│   └── File chạy chính của chương trình
-│
-├── pipeline.py
-│   └── Chứa thuật toán và các bước thực nghiệm B1-B5
-│
-├── config.py
-│   └── Cấu hình nhóm và danh sách thành viên
-│
-├── requirements.txt
-│   └── Danh sách thư viện Python
-│
-├── B1_Nhom01.ipynb
-│   └── Notebook thực nghiệm
-│
-├── README.md
-│   └── Hướng dẫn sử dụng dự án
-│
-├── data/
-│   └── Ảnh đầu vào và ảnh suy giảm
-│
-├── results/
-│   └── Ảnh kết quả, bảng số liệu và biểu đồ
-│
-└── BaoCao_B1_Nhom01_TiengViet.pdf
-    └── Báo cáo kết quả thực nghiệm
+### Bước 1. Tải mã nguồn
+
 ```
-
-**Lưu ý:** Một số file có thể vẫn mang tên `NhomXX` nếu chưa được đổi tên trong project.
-
----
-
-## 4. Hướng dẫn cài đặt và chạy chương trình
-
-### Bước 1: Cài đặt phần mềm
-
-Yêu cầu:
-
-- Python 3.10 trở lên.
-- PyCharm hoặc VS Code.
-- Git để tải project.
-
-Kiểm tra Python:
-
-```bash
-python --version
-```
-
-### Bước 2: Tải source code
-
-Mở Terminal hoặc CMD:
-
-```bash
 git clone https://github.com/NguyenMinhTuanTesting/PTIT-XuLyAnh-Nhom01.git
-```
-
-Di chuyển vào thư mục project:
-
-```bash
 cd PTIT-XuLyAnh-Nhom01
 ```
 
-Hoặc tải ZIP trực tiếp từ GitHub rồi giải nén.
+Không có Git: bấm **Code → Download ZIP** ở đầu trang, giải nén, rồi mở terminal trong thư mục đó.
 
-### Bước 3: Mở project bằng PyCharm
+### Bước 2. Cài thư viện
 
-1. Mở PyCharm.
-2. Chọn File > Open.
-3. Chọn thư mục project.
-4. Thiết lập Python Interpreter.
-5. Mở Terminal trong PyCharm.
+Kiểm tra `python --version` cho ra 3.12 trở lên; nếu chưa có, tải tại
+[python.org](https://www.python.org/downloads/).
 
-### Bước 4: Tạo môi trường Python (khuyến nghị)
+**Windows (PowerShell):**
 
-```bash
+```powershell
 python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
 ```
 
-Trên Windows, kích hoạt bằng:
+**macOS / Linux:**
 
 ```bash
-.venv\Scripts\activate
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
 ```
 
-Nếu PyCharm đã tạo virtual environment thì có thể bỏ qua bước này.
+### Bước 3. Mở app demo
 
-### Bước 5: Cài đặt thư viện
+**Windows:** `.venv\Scripts\python -m streamlit run app.py`
 
-Chạy:
+**macOS / Linux:** `.venv/bin/python -m streamlit run app.py`
 
-```bash
-python -m pip install -r requirements.txt
-```
+Trình duyệt mở <http://localhost:8501> (nếu không tự mở, hãy dán địa chỉ này vào). Sau đó:
 
-### Bước 6: Chạy toàn bộ chương trình
+1. Bấm **Upload** và chọn một ảnh trong thư mục `samples/`. Tên file ghi sẵn số cá thật, ví dụ
+   `40_yellow_low_2dead_that-40.jpg` có 40 con.
+2. Xem số cá đếm được, vị trí từng con và ảnh của từng công đoạn.
+3. Đổi **Phương pháp** ở thanh bên, hoặc bấm **So sánh tất cả phương pháp**.
 
-```bash
-python main.py
-```
+Nhấn `Ctrl + C` trong terminal để tắt app.
 
-Hoặc mở `main.py` trong PyCharm và nhấn Run.
+> Ảnh `WT…` là loài cá và khay khác với dữ liệu huấn luyện. Chương trình đếm thừa nhiều trên các ảnh
+> này; chúng được giữ lại để minh hoạ giới hạn của phương pháp.
 
-Chương trình sẽ tự động:
+### Kiểm tra cài đặt
 
-1. Chuẩn bị dữ liệu ảnh.
-2. Chạy và kiểm chứng thuật toán B1.
-3. Thực nghiệm PSNR và SSIM cho B2.
-4. Xử lý 6 ảnh bằng pipeline B3.
-5. Minh họa các trường hợp thất bại B4.
-6. Lưu bảng số liệu và hình ảnh vào thư mục `results/`.
+`.venv\Scripts\python -m pytest -q` (Windows) hoặc `.venv/bin/python -m pytest -q` (macOS/Linux).
+Khi chưa tải dữ liệu, kết quả đúng là **11 passed, 1 skipped**.
 
-**Lưu ý:** Phiên bản `pipeline.py` đã chỉnh sửa có thể không tự tạo báo cáo PDF. Sử dụng báo cáo tiếng Việt được cung cấp riêng và kiểm tra số liệu trước khi nộp.
+### Lỗi thường gặp
 
----
+| Hiện tượng | Cách xử lý |
+|---|---|
+| `python` không được nhận diện | Cài lại Python và chọn **Add python.exe to PATH**, hoặc thử `py` thay cho `python` |
+| `No matching distribution found` khi cài | Phiên bản Python thấp hơn 3.12; cài bản mới rồi xoá `.venv` và làm lại Bước 2 |
+| `Port 8501 is not available` | Thêm `--server.port 8502` vào cuối lệnh và mở `http://localhost:8502` |
+| App đếm sai nhiều với ảnh tự chụp | Chụp thẳng từ trên xuống, ảnh dọc 9:16, khay nền sáng; loài cá khác cần huấn luyện lại |
 
-## 5. Nội dung thực hiện
+## Kết quả
 
-### B1 - Tự cài đặt thuật toán
+**FFD, 285 ảnh thuộc 4 cảnh chưa từng dùng khi huấn luyện hay chọn tham số:**
 
-Các hàm được xây dựng:
+| Phương pháp | MAE (con) | RMSE | MAPE | F1 vị trí |
+|---|---|---|---|---|
+| CNN mật độ | 1,49 | 2,03 | 3,1% | 0,916 |
+| Otsu + SVM | 1,58 | 2,39 | 3,2% | 0,965 |
+| Thích nghi + watershed | 2,16 | 3,00 | 4,7% | 0,932 |
+| Thích nghi + SVM | 2,52 | 3,51 | 5,0% | 0,935 |
+| Otsu + watershed | 2,69 | 3,63 | 5,3% | 0,917 |
+| Thích nghi + vùng liên thông | 2,83 | 3,97 | 5,5% | 0,931 |
+| Otsu + vùng liên thông | 19,63 | 25,55 | 31,8% | 0,742 |
+| Mốc: trung bình train | 19,93 | 22,34 | 58,5% | – |
 
-```python
-hist_equalize(img)
-conv2d(img, kernel, padding='reflect')
-median_filter(img, k)
-laplacian_sharpen(img, c)
-```
+CNN và Otsu + SVM có sai số đếm gần như ngang nhau (chênh khoảng 0,1 con trên chỉ 4 cảnh test,
+chưa đủ để kết luận bên nào tốt hơn). Otsu + SVM định vị từng con tốt hơn.
 
-Yêu cầu:
+**Tỉ lệ cá được định vị đúng theo mức chồng lấn** (hộp nhãn bị cá khác che, một phần ba tập test):
 
-- Tự cài đặt bằng NumPy.
-- So sánh kết quả với OpenCV.
-- Tính sai khác tuyệt đối trung bình (MAE).
-- So sánh thời gian thực thi.
-
-**Kết quả:**
-
-`results/B1_comparison.csv`
-
-### B2 - Thực nghiệm tham số
-
-Các nội dung khảo sát:
-
-- Gamma trong khoảng 0.3 đến 1.0.
-- Lọc trung bình với kernel 3, 5, 7, 9.
-- Lọc Gaussian với kernel 3, 5, 7, 9.
-- Lọc trung vị với kernel 3, 5, 7, 9.
-- Unsharp masking với các hệ số k.
-
-Các chỉ số đánh giá:
-
-**PSNR:** Đánh giá sai khác giữa ảnh xử lý và ảnh tham chiếu. PSNR càng cao thường cho thấy sai số càng thấp.
-
-**SSIM:** Đánh giá độ tương đồng cấu trúc giữa hai ảnh. Giá trị càng gần 1 càng tốt.
-
-**Kết quả:**
-
-- `results/B2_metrics.csv`
-- `results/B2_metrics_plot.png`
-- `results/B2_gaussian_noise_plot.png`
-
-### B3 - Quy trình nâng cao chất lượng ảnh
-
-Pipeline kết hợp:
-
-```text
-Ảnh đầu vào
-      |
-      v
-Khử nhiễu
-      |
-      v
-Tăng tương phản
-      |
-      v
-Làm sắc nét
-      |
-      v
-Ảnh kết quả
-```
-
-Chương trình áp dụng pipeline lên 6 ảnh và so sánh ảnh trước/sau.
-
-**Kết quả:**
-
-- `results/B3_six_before_after.png`
-- `results/B3_metrics.csv`
-
-### B4 - Phân tích trường hợp thất bại
-
-Phân tích các hiện tượng:
-
-- Khuếch đại nhiễu khi xử lý ảnh.
-- Xuất hiện quầng sáng hoặc viền giả khi làm sắc nét.
-
-Đưa ra nguyên nhân và hướng khắc phục.
-
-**Kết quả:**
-
-`results/B4_failure_cases.png`
-
-### B5 - Dữ liệu và đạo đức
-
-Nội dung nghiên cứu:
-
-- Nguồn ảnh và quyền sử dụng.
-- Trách nhiệm khi chỉnh sửa ảnh.
-- Ranh giới giữa cải thiện chất lượng và làm sai lệch thông tin.
-- Rủi ro khi chỉnh sửa ảnh y tế hoặc ảnh làm bằng chứng.
-
----
-
-## 6. Bộ dữ liệu ảnh
-
-Dự án sử dụng ảnh mẫu từ thư viện `scikit-image`.
-
-Bộ dữ liệu gồm 6 ảnh nguồn khác nhau, được mô phỏng suy giảm thành:
-
-| Loại ảnh | Số lượng |
-|---|---:|
-| Ảnh thiếu sáng | 2 |
-| Ảnh nhiễu | 2 |
-| Ảnh mờ | 2 |
-| Tổng | 6 |
-
-Ngoài ra, chương trình sử dụng một ảnh tham chiếu để tạo các phiên bản suy giảm phục vụ đánh giá định lượng.
-
-**Lưu ý:** Đây là dữ liệu suy giảm mô phỏng bằng thuật toán, không phải toàn bộ ảnh bị suy giảm tự nhiên.
-
-Cần kiểm tra nguồn gốc và điều kiện sử dụng riêng của từng ảnh mẫu trước khi phân phối dữ liệu.
-
----
-
-## 7. Chạy Jupyter Notebook
-
-Ngoài file Python, bài tập yêu cầu nộp notebook `.ipynb`.
-
-Cài đặt Jupyter nếu chưa có:
-
-```bash
-python -m pip install notebook
-```
-
-Khởi chạy:
-
-```bash
-python -m notebook
-```
-
-Mở:
-
-```text
-B1_Nhom01.ipynb
-```
-
-Chọn:
-
-**Kernel > Restart & Run All**
-
-Đảm bảo notebook chạy thành công từ đầu đến cuối.
-
-Notebook sử dụng các hàm trong `pipeline.py`, vì vậy phải giữ file này cùng project.
-
----
-
-## 8. Thành viên nhóm
-
-| STT | Họ và tên | MSSV | Đóng góp |
+| Phương pháp | không chồng (<10%) | chồng vừa (10-50%) | chồng nhiều (>50%) |
 |---|---|---|---|
-| 1 | Nguyễn Xuân Hải Anh | K24DTCN283 | 9% |
-| 2 | Nguyễn Đức Công | K24DTCN099 | 10% |
-| 3 | Lê Quang Duy | K24DTCN279 | 8% |
-| 4 | Nguyễn Khánh Duy | K24DTCN289 | 9% |
-| 5 | Ngô Hoài Hận | K23DTCN603 | 10% |
-| 6 | Trần Kim Nga | K23DTCN608 | 8% |
-| 7 | Phạm Ngọc Nghĩa | K24DTCN104 | 9% |
-| 8 | Nguyễn Xuân Thanh | K24DTCN284 | 8% |
-| 9 | Phạm Duy Thuận | K23DTCN614 | 9% |
-| 10 | Ngô Hữu Trí | K24DTCN280 | 8% |
-| 11 | Nguyễn Minh Tuấn | K24DTCN282 | 12% |
-| | **Tổng cộng** | | **100%** |
+| Otsu + SVM | 99,5% | 97,8% | 92,5% |
+| CNN mật độ | 100,0% | 90,7% | 60,7% |
 
-Tỷ lệ đóng góp cần được các thành viên xác nhận theo công việc thực tế.
+**WhiteTray, 98 ảnh cá rô phi, không huấn luyện lại:**
 
----
+| Phương pháp | MAE (con) | RMSE | MAPE | F1 vị trí |
+|---|---|---|---|---|
+| Otsu + vùng liên thông | 3,61 | 5,24 | 14,1% | 0,808 |
+| Thích nghi + vùng liên thông | 7,14 | 7,97 | 30,7% | 0,833 |
+| Thích nghi + watershed | 15,41 | 16,28 | 59,5% | 0,759 |
+| Thích nghi + SVM | 15,67 | 18,19 | 55,5% | 0,744 |
+| Mốc: trung bình train | 19,60 | 23,73 | 123,5% | – |
+| CNN mật độ | 19,81 | 20,92 | 94,2% | 0,805 |
+| Otsu + watershed | 21,46 | 27,84 | 124,8% | 0,713 |
+| Otsu + SVM | 31,29 | 37,15 | 121,4% | 0,653 |
 
-## 9. Hướng dẫn cập nhật code lên GitHub
+**Hạn chế chính:** chưa phương pháp nào tổng quát hoá được sang loài cá và khay khác. Quan sát ca
+sai cho thấy hai nguyên nhân: cá to hơn bị tách thành nhiều con, và mép khay, nhãn dán, khe gạch bị
+đếm thành cá. Vùng liên thông có MAE thấp ở đây một phần do bỏ sót và đếm thừa bù trừ nhau
+(F1 chỉ khoảng 0,8). Muốn dùng cho khay mới cần gán nhãn thêm ảnh và huấn luyện lại.
 
-Kiểm tra thay đổi:
+**Ảnh hưởng của cách chia tập (CNN):** MAE 1,15 con với bản chia gốc, so với 1,49 con khi
+chia theo cảnh. Hai tập test khác nhau và mỗi mô hình chỉ huấn luyện một lần, nên đây là dấu hiệu
+bản chia gốc cho kết quả lạc quan hơn, chưa phải phép đo chính xác.
 
-```bash
-git status
+Nhãn WhiteTray 40 và 50 có ảnh lệch so với số cá công bố (ví dụ 51–55 thay vì 50); số liệu trên
+tính theo nhãn thực có trong file. Chi tiết và hình nằm trong `results/`.
+
+## Phương pháp
+
+![Sơ đồ hai nhánh xử lý](docs/so-do.png)
+
+1. **Tiền xử lý:** lọc trung vị, chia cho nền ước lượng bằng phép closing, CLAHE (tuỳ cấu hình).
+2. **Phân đoạn:** Otsu toàn cục hoặc ngưỡng thích nghi Gauss.
+3. **Hình thái:** opening, closing, bỏ vùng nhỏ hơn 120 px.
+4. **Tách cá dính:** vùng liên thông hoặc watershed trên biến đổi khoảng cách.
+5. **Đặc trưng + SVM:** 14 đặc trưng mỗi vùng; SVC lọc nhiễu, SVR ước lượng số cá trong vùng.
+
+Nhánh CNN (`DensityNet`, khoảng 0,18 triệu tham số) dự đoán bản đồ mật độ: tổng bản đồ là số cá,
+các đỉnh là vị trí cá.
+
+![Bản đồ mật độ của CNN](docs/cnn.png)
+
+## Chạy lại toàn bộ thực nghiệm
+
+1. Tải 6 bộ dữ liệu bằng trình duyệt (bảng bên dưới) và chép các file `.zip` vào `data/archives/`.
+2. Chạy lần lượt:
+
+| Lệnh | Việc làm |
+|---|---|
+| `python -m src.prepare_data` | Kiểm tra SHA-256, giải nén |
+| `python -m src.build_index` | Chuẩn hoá ảnh về 540×960, chia tập theo cảnh |
+| `python -m src.tune_classical` | Tìm tham số trên val, huấn luyện SVM |
+| `python -m src.train_cnn` | Huấn luyện CNN (chia theo cảnh) |
+| `python -m src.train_cnn --split official` | Huấn luyện CNN trên bản chia gốc để đo rò rỉ |
+| `python -m src.evaluate` | Đánh giá, ghi bảng và hình vào `results/` |
+| `python -m src.failures` | Phân tích ca thất bại |
+| `python notebooks/build.py` | Tạo lại notebook minh hoạ |
+| `python -m pytest -q` | Kiểm thử |
+
+Trên máy 4 nhân, không có GPU: bước chọn tham số mất khoảng 4–5 phút, mỗi lần huấn luyện CNN
+khoảng 13 phút, các bước còn lại dưới 2 phút.
+
+Trong bảng trên, thay `python` bằng `.venv\Scripts\python` (Windows) hoặc `.venv/bin/python`
+(macOS/Linux) nếu chưa kích hoạt môi trường ảo.
+
+Hạt giống ngẫu nhiên cố định (`SEED = 42` trong `src/config.py`).
+
+## Cấu trúc thư mục
+
+```
+app.py                 App demo Streamlit
+src/
+  config.py            Đường dẫn, hằng số, danh sách cảnh val/test
+  classical.py         Pipeline xử lý ảnh cổ điển
+  blob_model.py        SVM hai bước cho từng vùng
+  cnn.py               Mạng CNN và bản đồ mật độ
+  metrics.py           Chỉ số đếm, phát hiện, phân đoạn
+  data.py              Đọc dữ liệu đã chuẩn hoá
+  prepare_data.py, build_index.py, tune_classical.py, train_cnn.py,
+  evaluate.py, failures.py      Các bước thực nghiệm ở bảng trên
+  package.py           Đóng gói file .zip
+notebooks/demo.ipynb   Minh hoạ từng công đoạn, đã chạy sẵn (xem trực tiếp trên GitHub)
+models/                Mô hình đã huấn luyện
+results/               Bảng số liệu và hình
+samples/               Ảnh mẫu để thử app
+tests/                 Kiểm thử tự động
 ```
 
-Thêm các file đã sửa:
+## Dữ liệu
 
-```bash
-git add .
-```
+Tất cả theo giấy phép [CC BY 4.0](http://creativecommons.org/licenses/by/4.0).
 
-Tạo commit:
+| Bộ | Nội dung | DOI |
+|---|---|---|
+| FFD | 1.101 ảnh cá vược giống, Z. Zhai, H. Xu, Y. Wu, 2024 | [10.17632/y52ffd3xdc.1](https://doi.org/10.17632/y52ffd3xdc.1) |
+| WhiteTray 10 | Cá rô phi giống, A. C. Costa và cộng sự, 2026 | [10.17632/kjtycfjkt3.1](https://doi.org/10.17632/kjtycfjkt3.1) |
+| WhiteTray 20 | như trên | [10.17632/jpmp539j5t.1](https://doi.org/10.17632/jpmp539j5t.1) |
+| WhiteTray 30 | như trên | [10.17632/vh5cfk49ws.1](https://doi.org/10.17632/vh5cfk49ws.1) |
+| WhiteTray 40 | như trên | [10.17632/f9s975hkdr.1](https://doi.org/10.17632/f9s975hkdr.1) |
+| WhiteTray 50 | như trên | [10.17632/fxtyccykf8.1](https://doi.org/10.17632/fxtyccykf8.1) |
 
-```bash
-git commit -m "Update image processing project"
-```
+**Cách chia tập.** FFD chỉ có 16 cảnh quay, mỗi cảnh 55–79 ảnh. Bản chia gốc để cả 16 cảnh
+xuất hiện ở cả train, val và test. Đồ án chia lại theo cảnh: 8 cảnh train, 4 val, 4 test.
+WhiteTray chỉ dùng để thử trên loài khác, không tham gia chọn tham số.
 
-Đẩy lên GitHub:
+## Khai báo sử dụng AI
 
-```bash
-git push origin main
-```
-
-Nếu cần lấy code mới nhất từ GitHub:
-
-```bash
-git pull origin main
-```
-
-**Khuyến nghị:** Luôn pull trước khi chỉnh sửa nếu có nhiều thành viên cùng làm việc trên repository.
-
----
-
-## 10. Sản phẩm nộp bài
-
-Theo yêu cầu môn học, sản phẩm cuối cùng gồm:
-
-1. Notebook `.ipynb` chạy được từ đầu đến cuối.
-2. Báo cáo PDF dài 4-6 trang.
-3. Bộ dữ liệu ảnh hoặc đường dẫn đến dữ liệu.
-4. Các file Python phụ thuộc để notebook chạy được.
-
-Đóng gói thành:
-
-```text
-B1_Nhom01.zip
-```
-
-Trước khi nộp cần kiểm tra:
-
-- Code chạy không lỗi.
-- Notebook chạy thành công bằng Restart & Run All.
-- Có đầy đủ kết quả B1-B5.
-- Báo cáo có số liệu và hình minh họa phù hợp.
-- Có nguồn và quyền sử dụng ảnh.
-- Có bảng phân công thành viên.
-- Có khai báo phạm vi sử dụng công cụ AI.
-
----
-
-## 11. Lưu ý
-
-- Không sử dụng ảnh có khuôn mặt người khác khi chưa được đồng ý.
-- Không sử dụng kết quả chỉnh sửa ảnh để làm sai lệch sự thật.
-- Không sửa số liệu thực nghiệm để làm đẹp kết quả.
-- Các nhận xét trong báo cáo phải phù hợp với kết quả thực tế.
-- Nhóm cần xác nhận số lượng 11 thành viên với giảng viên vì đề bài quy định nhóm 3-5 sinh viên.
-
----
-
-## 12. Liên kết dự án
-
-**GitHub:** https://github.com/NguyenMinhTuanTesting/PTIT-XuLyAnh-Nhom01
-
-**Môn học:** Xử lý ảnh số - PTIT
-
-**Đề tài:** Xây dựng bộ công cụ nâng cao chất lượng ảnh
-
-**Nhóm:** 01
+Mã nguồn được viết với sự hỗ trợ của Claude Code (Anthropic).

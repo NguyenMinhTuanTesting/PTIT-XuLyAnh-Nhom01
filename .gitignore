@@ -1,16 +1,10 @@
-# Python
-__pycache__/
-*.pyc
 .venv/
-venv/
-.env
-
-# PyCharm
-.idea/
-
-# Jupyter
+__pycache__/
+.pytest_cache/
 .ipynb_checkpoints/
-
-# Temporary files
-.DS_Store
-Thumbs.db
+.claude/
+data/archives/
+data/raw/
+data/processed/
+dist/
+report/
