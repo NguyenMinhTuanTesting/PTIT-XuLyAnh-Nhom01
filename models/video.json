@@ -1,0 +1,44 @@
+{
+ "median": {
+  "method": "median",
+  "threshold": 60,
+  "bg_frames": 41,
+  "splitter": "watershed",
+  "open_k": 1,
+  "close_k": 3,
+  "min_area": 120,
+  "peak_dist": 21,
+  "peak_abs": 4.0,
+  "gate": 45,
+  "min_hits": 3,
+  "max_age": 5
+ },
+ "mog2": {
+  "method": "mog2",
+  "threshold": 32,
+  "bg_frames": 41,
+  "splitter": "watershed",
+  "open_k": 1,
+  "close_k": 15,
+  "min_area": 120,
+  "peak_dist": 21,
+  "peak_abs": 4.0,
+  "gate": 30,
+  "min_hits": 5,
+  "max_age": 5
+ },
+ "diff": {
+  "method": "diff",
+  "threshold": 5,
+  "bg_frames": 41,
+  "splitter": "watershed",
+  "open_k": 1,
+  "close_k": 27,
+  "min_area": 250,
+  "peak_dist": 21,
+  "peak_abs": 4.0,
+  "gate": 60,
+  "min_hits": 5,
+  "max_age": 5
+ }
+}

@@ -40,24 +40,30 @@ def ffd_records():
             }
 
 
+def read_polygons(path):
+    """Nhãn YOLO (đa giác hoặc hộp) -> đa giác và hộp theo px ở kích thước chuẩn hoá."""
+    polys, boxes = [], []
+    for line in path.read_text().splitlines():
+        v = np.array(line.split()[1:], float)
+        if v.size == 0:
+            continue
+        if v.size == 4:  # dòng dạng hộp YOLO (cx, cy, w, h)
+            cx, cy, w, h = v
+            v = np.array([cx - w/2, cy - h/2, cx + w/2, cy - h/2,
+                          cx + w/2, cy + h/2, cx - w/2, cy + h/2])
+        p = v.reshape(-1, 2) * (WIDTH, HEIGHT)
+        (x0, y0), (x1, y1) = p.min(0), p.max(0)
+        polys.append(np.round(p, 1).tolist())
+        boxes.append(np.round([x0, y0, x1 - x0, y1 - y0], 1).tolist())
+    return polys, boxes
+
+
 def whitetray_records():
     """WhiteTray chỉ dùng để thử tổng quát hoá, không tham gia chọn tham số."""
     for n in (10, 20, 30, 40, 50):
         folder = RAW / f"WT{n}" / "test"
         for i, img in enumerate(sorted((folder / "images").glob("*.jpg"))):
-            polys, boxes = [], []
-            for line in (folder / "labels" / f"{img.stem}.txt").read_text().splitlines():
-                v = np.array(line.split()[1:], float)
-                if v.size == 0:
-                    continue
-                if v.size == 4:  # dòng dạng hộp YOLO (cx, cy, w, h)
-                    cx, cy, w, h = v
-                    v = np.array([cx - w/2, cy - h/2, cx + w/2, cy - h/2,
-                                  cx + w/2, cy + h/2, cx - w/2, cy + h/2])
-                p = v.reshape(-1, 2) * (WIDTH, HEIGHT)
-                (x0, y0), (x1, y1) = p.min(0), p.max(0)
-                polys.append(np.round(p, 1).tolist())
-                boxes.append(np.round([x0, y0, x1 - x0, y1 - y0], 1).tolist())
+            polys, boxes = read_polygons(folder / "labels" / f"{img.stem}.txt")
             yield {"src": str(img), "path": f"WT{n}/{i:03d}.jpg", "dataset": f"WT{n}",
                    "scene": f"WT{n}", "split": "external", "official_split": "test",
                    "boxes": boxes, "polygons": polys}

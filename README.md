@@ -1,18 +1,18 @@
-# Đếm cá giống trong khay lấy mẫu
+# Đếm và theo dõi cá giống trong khay lấy mẫu
 
 Đồ án cuối kỳ môn Xử lý ảnh (INT13146), Nhóm 01, đề tài **“Đếm tôm/cá trong ao nuôi”**.
 
-Chương trình nhận một ảnh chụp khay cá từ trên xuống, trả về **số cá trong khay** và **vị trí
-từng con**. Đồ án so sánh hai hướng: xử lý ảnh cổ điển (phân ngưỡng, hình thái học, watershed, SVM)
-và mạng nơ-ron tích chập (CNN).
+Chương trình nhận **video hoặc ảnh** quay chụp khay cá từ trên xuống, trả về **số cá trong khay**
+và **vị trí từng con**; với video có thêm mã số và đường bơi.
 
-![Các bước xử lý của pipeline cổ điển](docs/pipeline.png)
+![Các công đoạn xử lý video](docs/video.png)
 
 | | |
 |---|---|
-| **Sai số** | Khoảng 1,5 con mỗi ảnh, với khay 20–80 con (cá vược giống, bộ FFD) |
+| **Video** | Lệch trung bình 1,9 con mỗi khung hình, khay khoảng 51 con (cá rô phi giống, WhiteTray) |
+| **Ảnh tĩnh** | Lệch khoảng 1,5 con mỗi ảnh, khay 20–80 con (cá vược giống, FFD) |
 | **Yêu cầu máy** | Python 3.12 trở lên, không cần GPU |
-| **Chạy thử** | Có sẵn mô hình và ảnh mẫu, không cần tải dữ liệu |
+| **Chạy thử** | Có sẵn mô hình, video và ảnh mẫu, không cần tải dữ liệu |
 
 **Phạm vi:** đếm cá trong khay lấy mẫu, không đếm trực tiếp cả ao vì nước đục và cá che khuất
 nhau. Chưa hỗ trợ đếm tôm. Kết quả gồm cả cá sống và cá chết.
@@ -55,10 +55,12 @@ python3 -m venv .venv
 
 Trình duyệt mở <http://localhost:8501> (nếu không tự mở, hãy dán địa chỉ này vào). Sau đó:
 
-1. Bấm **Upload** và chọn một ảnh trong thư mục `samples/`. Tên file ghi sẵn số cá thật, ví dụ
-   `40_yellow_low_2dead_that-40.jpg` có 40 con.
-2. Xem số cá đếm được, vị trí từng con và ảnh của từng công đoạn.
-3. Đổi **Phương pháp** ở thanh bên, hoặc bấm **So sánh tất cả phương pháp**.
+- **Video** (mở sẵn): app tự xử lý video mẫu trong khoảng 15 giây, rồi hiện số cá, đường bơi và
+  biểu đồ số cá theo thời gian. Kéo thanh **Khung hình** để xem từng khung, đổi **Cách trừ nền** để
+  so sánh, bấm **Tạo video kết quả** để xem hoặc tải video đã vẽ. Muốn thử video của bạn, bấm **Upload**.
+- **Ảnh:** chọn **Ảnh** ở thanh bên, bấm **Upload** và chọn một ảnh trong `samples/`. Tên file ghi sẵn
+  số cá thật, ví dụ `40_yellow_low_2dead_that-40.jpg` có 40 con. Bấm **So sánh tất cả phương pháp**
+  để so các cách đếm.
 
 Nhấn `Ctrl + C` trong terminal để tắt app.
 
@@ -68,7 +70,7 @@ Nhấn `Ctrl + C` trong terminal để tắt app.
 ### Kiểm tra cài đặt
 
 `.venv\Scripts\python -m pytest -q` (Windows) hoặc `.venv/bin/python -m pytest -q` (macOS/Linux).
-Khi chưa tải dữ liệu, kết quả đúng là **11 passed, 1 skipped**.
+Khi chưa tải dữ liệu, kết quả đúng là **16 passed, 1 skipped**.
 
 ### Lỗi thường gặp
 
@@ -77,9 +79,29 @@ Khi chưa tải dữ liệu, kết quả đúng là **11 passed, 1 skipped**.
 | `python` không được nhận diện | Cài lại Python và chọn **Add python.exe to PATH**, hoặc thử `py` thay cho `python` |
 | `No matching distribution found` khi cài | Phiên bản Python thấp hơn 3.12; cài bản mới rồi xoá `.venv` và làm lại Bước 2 |
 | `Port 8501 is not available` | Thêm `--server.port 8502` vào cuối lệnh và mở `http://localhost:8502` |
+| App đếm sai nhiều với video tự quay | Đặt máy cố định, quay thẳng từ trên xuống, khay nền sáng, 3–10 giây; cá cần bơi, vì cá đứng yên suốt đoạn sẽ lẫn vào nền |
 | App đếm sai nhiều với ảnh tự chụp | Chụp thẳng từ trên xuống, ảnh dọc 9:16, khay nền sáng; loài cá khác cần huấn luyện lại |
 
-## Kết quả
+## Kết quả trên video
+
+Đoạn WT50, 179 khung liên tiếp, nhãn 47–55 con mỗi khung. Tham số được chọn trên một video khác (WT40).
+
+| Phương pháp | MAE (con) | Độ lệch | F1 vị trí | Trung vị cả đoạn |
+|---|---|---|---|---|
+| **Nền trung vị + theo dõi** | **1,94** | −1,11 | 0,906 | 50 |
+| Nền trung vị, chưa theo dõi | 6,04 | −5,98 | 0,919 | 45 |
+| MOG2 + theo dõi | 9,62 | −9,62 | 0,686 | 42 |
+| Hiệu ba khung + theo dõi | 7,36 | −7,13 | 0,563 | 44 |
+| Ảnh tĩnh: CNN từng khung | 2,48 | +1,76 | 0,929 | 52 |
+| Ảnh tĩnh: Otsu + SVM từng khung | 27,71 | +27,71 | 0,777 | 78 |
+
+![Số cá theo thời gian](docs/video-so-ca.png)
+
+**Hạn chế:** chỉ đánh giá trên một đoạn video, một khay. Số đếm ổn định nhưng mã số từng con còn hay
+bị nhầm khi cá chồng nhau (IDF1 0,636; 109 lần nhầm trong 40 khung với 51 con), nên chưa phù hợp để
+theo dõi hành vi từng con.
+
+## Kết quả trên ảnh tĩnh
 
 **FFD, 285 ảnh thuộc 4 cảnh chưa từng dùng khi huấn luyện hay chọn tham số:**
 
@@ -131,6 +153,19 @@ tính theo nhãn thực có trong file. Chi tiết và hình nằm trong `result
 
 ## Phương pháp
 
+### Video
+
+![Sáu công đoạn của nhánh video](docs/so-do-video.png)
+
+1. **Căn khung:** ORB + RANSAC bù rung máy quay.
+2. **Trừ nền:** nền trung vị, MOG2 hoặc hiệu ba khung liên tiếp.
+3. **Hình thái:** closing, bỏ vùng nhỏ.
+4. **Tách cá dính:** watershed trên biến đổi khoảng cách.
+5. **Theo dõi:** bộ lọc Kalman và ghép Hungarian.
+6. **Đếm:** số quỹ đạo trong từng khung, lấy trung vị cả đoạn.
+
+### Ảnh tĩnh
+
 ![Sơ đồ hai nhánh xử lý](docs/so-do.png)
 
 1. **Tiền xử lý:** lọc trung vị, chia cho nền ước lượng bằng phép closing, CLAHE (tuỳ cấu hình).
@@ -158,10 +193,13 @@ các đỉnh là vị trí cá.
 | `python -m src.train_cnn --split official` | Huấn luyện CNN trên bản chia gốc để đo rò rỉ |
 | `python -m src.evaluate` | Đánh giá, ghi bảng và hình vào `results/` |
 | `python -m src.failures` | Phân tích ca thất bại |
+| `python -m src.build_video` | Ghép khung hình WhiteTray 40 và 50 thành chuỗi video |
+| `python -m src.tune_video` | Chọn tham số video trên WT40 |
+| `python -m src.evaluate_video` | Đánh giá video trên WT50 |
 | `python notebooks/build.py` | Tạo lại notebook minh hoạ |
 | `python -m pytest -q` | Kiểm thử |
 
-Trên máy 4 nhân, không có GPU: bước chọn tham số mất khoảng 4–5 phút, mỗi lần huấn luyện CNN
+Trên máy 4 nhân, không có GPU: bước chọn tham số ảnh mất khoảng 4–5 phút, chọn tham số video khoảng 3–5 phút, mỗi lần huấn luyện CNN
 khoảng 13 phút, các bước còn lại dưới 2 phút.
 
 Trong bảng trên, thay `python` bằng `.venv\Scripts\python` (Windows) hoặc `.venv/bin/python`
@@ -178,15 +216,18 @@ src/
   classical.py         Pipeline xử lý ảnh cổ điển
   blob_model.py        SVM hai bước cho từng vùng
   cnn.py               Mạng CNN và bản đồ mật độ
-  metrics.py           Chỉ số đếm, phát hiện, phân đoạn
+  video.py             Căn khung, trừ nền, theo dõi, đếm trong video
+  metrics.py           Chỉ số đếm, phát hiện, phân đoạn, theo dõi
   data.py              Đọc dữ liệu đã chuẩn hoá
   prepare_data.py, build_index.py, tune_classical.py, train_cnn.py,
-  evaluate.py, failures.py      Các bước thực nghiệm ở bảng trên
+  evaluate.py, failures.py, build_video.py, tune_video.py,
+  evaluate_video.py             Các bước thực nghiệm ở bảng trên
   package.py           Đóng gói file .zip
 notebooks/demo.ipynb   Minh hoạ từng công đoạn, đã chạy sẵn (xem trực tiếp trên GitHub)
 models/                Mô hình đã huấn luyện
 results/               Bảng số liệu và hình
-samples/               Ảnh mẫu để thử app
+samples/               Ảnh và video mẫu để thử app
+annotations/           Mã số từng con cho 40 khung đầu của WT50
 tests/                 Kiểm thử tự động
 ```
 
@@ -205,8 +246,11 @@ Tất cả theo giấy phép [CC BY 4.0](http://creativecommons.org/licenses/by/
 
 **Cách chia tập.** FFD chỉ có 16 cảnh quay, mỗi cảnh 55–79 ảnh. Bản chia gốc để cả 16 cảnh
 xuất hiện ở cả train, val và test. Đồ án chia lại theo cảnh: 8 cảnh train, 4 val, 4 test.
-WhiteTray chỉ dùng để thử trên loài khác, không tham gia chọn tham số.
+Với ảnh tĩnh, WhiteTray chỉ dùng để thử trên loài khác. Với video, WT40 dùng để chọn tham số và WT50
+dùng để đánh giá. Mã số cá trong `annotations/` do đồ án gán bán tự động có công cụ AI hỗ trợ, đã rà các
+chỗ cá cắt nhau nhưng nên được người kiểm tra lại. Video mẫu `samples/video_WT50_that-51.mp4` được ghép
+từ WhiteTray 50 (CC BY 4.0), đã đổi kích thước; tốc độ 30 khung/giây là giả định.
 
 ## Khai báo sử dụng AI
 
-Mã nguồn được viết với sự hỗ trợ của Claude Code (Anthropic).
+Mã nguồn và mã số cá trong `annotations/` được tạo với sự hỗ trợ của Claude Code (Anthropic).

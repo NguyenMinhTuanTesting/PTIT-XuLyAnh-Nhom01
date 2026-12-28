@@ -4,7 +4,8 @@ import zipfile
 from .config import ROOT
 
 KEEP = ["app.py", "README.md", "requirements.txt", ".gitignore", ".streamlit/config.toml",
-        "src/*.py", "tests/*.py", "notebooks/*", "models/*", "results/*", "samples/*", "docs/*"]
+        "src/*.py", "tests/*.py", "notebooks/*", "models/*", "results/*", "samples/*", "docs/*",
+        "annotations/*"]
 
 if __name__ == "__main__":
     out = ROOT / "dist" / "DemCaGiong_MaNguon.zip"

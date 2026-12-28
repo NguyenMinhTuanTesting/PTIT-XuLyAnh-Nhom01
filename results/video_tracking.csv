@@ -1,0 +1,5 @@
+Phương pháp,MOTA,IDF1,Nhầm mã
+Nền trung vị,0.759,0.636,109
+Phát hiện hoàn hảo (nhãn) + bộ theo dõi,0.958,0.843,29
+MOG2,0.296,0.438,119
+Hiệu ba khung,0.011,0.222,317
