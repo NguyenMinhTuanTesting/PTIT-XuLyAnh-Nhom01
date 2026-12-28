@@ -70,7 +70,7 @@ Nhấn `Ctrl + C` trong terminal để tắt app.
 ### Kiểm tra cài đặt
 
 `.venv\Scripts\python -m pytest -q` (Windows) hoặc `.venv/bin/python -m pytest -q` (macOS/Linux).
-Khi chưa tải dữ liệu, kết quả đúng là **16 passed, 1 skipped**.
+Khi chưa tải dữ liệu, kết quả đúng là **17 passed, 1 skipped**.
 
 ### Lỗi thường gặp
 
@@ -92,7 +92,8 @@ Khi chưa tải dữ liệu, kết quả đúng là **16 passed, 1 skipped**.
 | Nền trung vị, chưa theo dõi | 6,04 | −5,98 | 0,919 | 45 |
 | MOG2 + theo dõi | 9,62 | −9,62 | 0,686 | 42 |
 | Hiệu ba khung + theo dõi | 7,36 | −7,13 | 0,563 | 44 |
-| Ảnh tĩnh: CNN từng khung | 2,48 | +1,76 | 0,929 | 52 |
+| Ảnh tĩnh: CNN từng khung | 12,74 | +12,74 | 0,929 | 63 |
+| Ảnh tĩnh: CNN, đếm số đỉnh thay cho tổng mật độ | 2,48 | +1,76 | 0,929 | 52 |
 | Ảnh tĩnh: Otsu + SVM từng khung | 27,71 | +27,71 | 0,777 | 78 |
 
 ![Số cá theo thời gian](docs/video-so-ca.png)

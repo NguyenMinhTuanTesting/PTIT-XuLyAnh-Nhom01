@@ -29,8 +29,9 @@ def load(clip):
     return recs, [read_image(VIDEO / r["path"]) for r in recs]
 
 
-def row(name, truth, points):
-    n, m = [len(t) for t in truth], [len(p) for p in points]
+def row(name, truth, points, counts=None):
+    """counts: số cá dự đoán nếu khác số vị trí (CNN đếm bằng tổng bản đồ mật độ)."""
+    n, m = [len(t) for t in truth], [len(p) for p in points] if counts is None else counts
     s = np.sum([match_points(t, p) for t, p in zip(truth, points)], 0)
     steps = np.abs(np.diff(m)).mean()
     return {"Phương pháp": name, **count_metrics(n, m), **prf(*s), "Dao động": steps,
@@ -76,12 +77,17 @@ def run_still(method):
         import torch
         torch.set_num_threads(2)
         net = load_model(MODELS / "density_scene.pt")
-        pts, name = [density_points(predict_density(net, i)) for i in imgs], "CNN mật độ"
+        maps = [predict_density(net, i) for i in imgs]
+        pts, counts, name = [density_points(d) for d in maps], [float(d.sum()) for d in maps], "CNN mật độ"
     else:
         m = joblib.load(MODELS / "classical.joblib")[method]
-        pts = [count_fish(i, Params(**m["params"]), method.split("+")[1], m["svm"]).points for i in imgs]
-        name = STILL[method]
-    return row("Ảnh tĩnh: " + name, [centers(r) for r in recs], pts)
+        pts = [count_fish(i, Params(**m["params"]), method.split("+")[1], m["svm"]) for i in imgs]
+        pts, counts, name = [r.points for r in pts], [r.count for r in pts], STILL[method]
+    truth = [centers(r) for r in recs]
+    rows = [row("Ảnh tĩnh: " + name, truth, pts, counts)]
+    if method == "cnn":
+        rows.append(row("Ảnh tĩnh: CNN mật độ (đếm đỉnh)", truth, pts))
+    return rows
 
 
 def main():
@@ -89,7 +95,7 @@ def main():
     with ProcessPoolExecutor(4) as ex:
         still = [ex.submit(run_still, m) for m in (*STILL, "cnn")]
         out = list(ex.map(run_video, jobs))
-        rows = [r for _, rs, *_ in out for r in rs] + [f.result() for f in still]
+        rows = [r for _, rs, *_ in out for r in rs] + [r for f in still for r in f.result()]
     table = pd.DataFrame(rows)
     table.to_csv(RESULTS / "video_metrics.csv", index=False, float_format="%.3f")
     recs = json.loads((VIDEO / "video.json").read_text("utf-8"))[VIDEO_TEST]

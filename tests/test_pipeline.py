@@ -7,6 +7,7 @@ from src.build_index import scene_of, split_of
 from src.classical import Params, count_fish, make_mask
 from src.cnn import STRIDE, DensityNet, density_map, density_points
 from src.config import TEST_SCENES, VAL_SCENES
+from src.evaluate_video import row
 from src.metrics import count_metrics, iou_dice, match_points, tracking_metrics
 from src.video import VideoParams, analyse, stabilize, to_gray, transform
 
@@ -136,3 +137,10 @@ def test_tracking_metrics_count_identity_switch():
     assert tracking_metrics(gt, gt) == {"MOTA": 1.0, "IDF1": 1.0, "Nhầm mã": 0}
     m = tracking_metrics(gt, swapped)
     assert m["Nhầm mã"] == 2 and m["MOTA"] == 0.75 and m["IDF1"] == 0.5
+
+
+def test_video_row_uses_given_count_not_number_of_points():
+    truth, points = [np.array([[10, 10], [50, 50]])] * 2, [np.array([[10, 10]])] * 2
+    assert row("x", truth, points)["MAE"] == 1
+    r = row("x", truth, points, [4.5, 4.5])
+    assert r["MAE"] == 2.5 and r["Recall"] == 0.5
